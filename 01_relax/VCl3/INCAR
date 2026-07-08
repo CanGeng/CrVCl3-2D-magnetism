@@ -1,0 +1,54 @@
+# ============================================================
+# INCAR-relax : 结构弛豫 (变胞+离子) —— 共线磁性, 不开 SOC (省钱, 结构对 SOC 不敏感)
+# 全序列统一参数; 每个结构只改 MAGMOM / LDAU 数组 (用 make_magmom_ldau.py 生成)
+# ============================================================
+SYSTEM = CrVCl3 relax x100_cfg01
+
+PREC   = Accurate
+ENCUT  = 600            # 全序列统一; ISIF=3 变胞需较高 ENCUT 抑制 Pulay 应力
+ISTART = 0
+ICHARG = 2
+LREAL  = .FALSE.
+NCORE  = 14
+SYMPREC = 1E-3
+GGA_COMPAT = .FALSE.
+LASPH  = .TRUE.
+
+# --- 电子步 ---
+EDIFF  = 1E-6
+NELM   = 200
+ALGO   = Normal
+
+# --- 离子步: 晶胞+离子位置+体积可变 ---
+NSW    = 120
+IBRION = 2
+ISIF   = 3
+EDIFFG = -0.01
+
+# --- k 点: 用显式 KPOINTS 文件 (Γ心 9x9x1, 由 build_inputs.py 生成); 不用 KSPACING ---
+
+# --- 展宽 (弛豫用小高斯) ---
+ISMEAR = 0
+SIGMA  = 0.05
+
+# --- 磁性 (弛豫共线足够) ---
+ISPIN   = 2
+LMAXMIX = 4
+# MAGMOM 按结构设置 (Cr=3, V=2, Cl=0) —— 见 make_magmom_ldau.py
+MAGMOM = 8*2 24*0
+
+# --- vdW (optB86b) ---
+LUSE_VDW = .TRUE.
+GGA      = MK
+IVDW_NL  = 1
+PARAM1   = 0.1234
+PARAM2   = 1.0000
+AGGAC    = 0.0000
+LSPIN_VDW = .TRUE.
+
+# --- DFT+U (元素序 Cr V Cl; 端元只有两种元素) ---
+LDAU     = .TRUE.
+LDAUTYPE = 2
+LDAUL    = 2 -1
+LDAUU    = 3.00 0.00   # U_Cr, U_V (calibrate)
+LDAUJ    = 0.00 0.00
